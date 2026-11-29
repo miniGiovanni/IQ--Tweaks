@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         IQ🟣Tweaks
-// @version      0.27.4
+// @version      0.27.5
 // @author       mini
 // @homepage     https://github.com/miniGiovanni/IQ--Tweaks
 // @supportURL   https://github.com/miniGiovanni/IQ--Tweaks
@@ -27,7 +27,7 @@
     // --- Configuration and Global State ---
     const SCRIPT_PREFIX = 'IQTweak_';
     const SETTINGS_KEY = SCRIPT_PREFIX + 'settings';
-    const VERSION_NUMBER = "0.27.4"; // Keep in sync with @version above
+    const VERSION_NUMBER = "0.27.5"; // Keep in sync with @version above
 
     const CONSTANTS = {
         DARK_MODE_STYLE_ID: 'iq-tweaks-dark-mode',
@@ -116,43 +116,43 @@
         enableSpecsConfetti: { value: false, title: "🤓 Confetti bij Specificaties", description: "Laat een paar 🤓 emojis exploderen als je op het Specificaties tabblad klikt." },
         enableKeyboardShortcuts: { value: true, title: "Sneltoetsen", description: "Sneltoetsen op productpagina's: S = Specificaties, A = Informatie, W = terug naar categorie, Z+klik = Selecteer alle filters eronder." },
         enableDarkMode: {
-             value: false,
-         title: "🌙 Dark Mode",
-         description: "Donkere modus voor Informatique."
+            value: false,
+            title: "🌙 Dark Mode",
+            description: "Donkere modus voor Informatique."
         },
         defaultSort: {
-             type: 'select',
-         value: 'pop',
-         title: "Standaard sortering",
-         description: "De standaard sorteervolgorde op categoriepagina's, als de gebruiker nog geen keuze heeft gemaakt.",
-         options: [
-             { label: 'Populariteit',        value: 'pop'   },
-         { label: 'Prijs (oplopend)',     value: 'pasc'  },
-         { label: 'Prijs (aflopend)',     value: 'pdesc' },
-         { label: 'Merk (oplopend)',      value: 'vasc'  },
-         { label: 'Merk (aflopend)',      value: 'vdesc' },
-         ],
+            type: 'select',
+            value: 'pop',
+            title: "Standaard sortering",
+            description: "De standaard sorteervolgorde op categoriepagina's, als de gebruiker nog geen keuze heeft gemaakt.",
+            options: [
+                { label: 'Populariteit',        value: 'pop'   },
+                { label: 'Prijs (oplopend)',     value: 'pasc'  },
+                { label: 'Prijs (aflopend)',     value: 'pdesc' },
+                { label: 'Merk (oplopend)',      value: 'vasc'  },
+                { label: 'Merk (aflopend)',      value: 'vdesc' },
+            ],
         },
         defaultAvailability: {
-             type: 'select',
-         value: 'ss2',
-         title: "Standaard beschikbaarheid",
-         description: "De standaard beschikbaarheidsfilter op categoriepagina's, als de gebruiker nog geen keuze heeft gemaakt.",
-         options: [
-             { label: 'Alles',             value: 'ss0' },
-         { label: 'Snel leverbaar',    value: 'ss2' },
-         { label: 'Direct leverbaar',  value: 'ss1' },
-         ],
+            type: 'select',
+            value: 'ss2',
+            title: "Standaard beschikbaarheid",
+            description: "De standaard beschikbaarheidsfilter op categoriepagina's, als de gebruiker nog geen keuze heeft gemaakt.",
+            options: [
+                { label: 'Alles',             value: 'ss0' },
+                { label: 'Snel leverbaar',    value: 'ss2' },
+                { label: 'Direct leverbaar',  value: 'ss1' },
+            ],
         },
         enableSliderFilters: {
-             value: false,
-         title: "Slider filters",
-         description: "Vervangt geselecteerde numerieke filters door een min/max slider."
+            value: true,
+            title: "Slider filters",
+            description: "Voegt een slider toe, voor een aantal veel gebruikte categorieën."
         },
         enablePricePerCapacity: {
-            value: false,
+            value: true,
             title: "Prijs per GB/TB",
-            description: "Toont de prijs per GB of TB voor ondersteunde opslagproducten."
+            description: "Toont de prijs per GB of TB voor opslagproducten."
         },
         enableExperimentalFeatures: { value: false, title: "Experimentele functies", description: "Schakel experimentele functies in. Er zijn momenteel geen experimentele functies actief." },
     };
