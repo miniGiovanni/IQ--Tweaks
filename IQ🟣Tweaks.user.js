@@ -29,6 +29,11 @@
     const SETTINGS_KEY = SCRIPT_PREFIX + 'settings';
     const VERSION_NUMBER = "0.27.4"; // Keep in sync with @version above
 
+    const CONSTANTS = {
+        DARK_MODE_STYLE_ID: 'iq-tweaks-dark-mode',
+        APPLY_BUTTON_ID: 'iq-tweaks-apply-button',
+    };
+
     // --- Early logo swap (runs at document-start to prevent flicker) ---
     // Read the saved setting directly from storage before the DOM exists, then watch
     // for the logo element to appear and swap its src immediately — before first paint.
@@ -211,17 +216,17 @@
     ];
 
     const PRICE_PER_CAPACITY_GROUPS = [
-        559,    // SSD internal
-        26,     // HDD 3.5"
-        28,     // HDD 2.5"
-        906,    // DDR5
-        725,    // DDR4
-        522,    // DDR3
+        559,    // Internal SSD internal
+        26,     // Internal HDD 3.5"
+        28,     // Internal HDD 2.5"
+        29,     // External HDD
+        740,    // External SSD
+        906,    // RAM DDR5
+        725,    // RAM DDR4
+        522,    // RAM DDR3
         229,    // SD
         452,    // MicroSD
         22,     // USB Sticks
-        29,     // HDD external
-        740,    // SSD external
     ];
 
     // --- Script Entry Point ---
@@ -240,15 +245,7 @@
         if (document.documentElement.dataset.iqTweaksSrcEgg) return; // already injected
         document.documentElement.dataset.iqTweaksSrcEgg = '1';
         const border =
-        ' ░▒▓█▓▒░░▒▓█▓▒░' +
-        String.fromCodePoint(
-            127987,
-            65039,
-            8205,
-            9895,
-            65039
-        ) +
-        '░▒▓█▓▒░░▒▓█▓▒░ ';
+        ' ░▒▓█▓▒░░▒▓█▓▒░▓C▓░▒▓█▓▒░░▒▓█▓▒░ ';
  const bannerLines = [
      ' ',
  border,
@@ -353,7 +350,7 @@
     }
 
     function darkMode() {
-        const STYLE_ID = 'iq-tweaks-dark-mode';
+        const STYLE_ID = CONSTANTS.DARK_MODE_STYLE_ID;
 
         document.getElementById(STYLE_ID)?.remove();
 
@@ -1200,7 +1197,7 @@
      * @param {boolean} show - If true, adds the button. If false, removes it.
      */
     function toggleApplyFiltersButton(show) {
-        const BUTTON_ID = 'iq-tweaks-apply-button';
+        const BUTTON_ID = CONSTANTS.APPLY_BUTTON_ID;
         const parentDiv = document.querySelector('#LeftFilterCollapse0001 div.card-body.pe-3');
 
         // Remove existing button first to handle toggling cleanly.
@@ -1266,7 +1263,15 @@
             };
 
             formInputListeners.set(formKey, checkFormState);
-            filterForm.addEventListener('input', checkFormState);
+            filterForm.addEventListener(
+                'input',
+                checkFormState
+            );
+
+            filterForm.addEventListener(
+                'change',
+                checkFormState
+            );
             checkFormState();
         }
     }
@@ -1786,7 +1791,7 @@
 
         .iq-slider-range {
             margin-top: .5rem;
-            margin-bottom: .5rem;
+            margin-bottom:4px;
         }
 
         .iq-slider-marks {
@@ -1813,10 +1818,6 @@
             background:#006bb6;
         }
 
-        .iq-slider-filter {
-            margin-bottom: 1rem;
-        }
-
         .iq-slider-values {
             display:flex;
             align-items:center;
@@ -1829,11 +1830,6 @@
             font-weight:600;
             font-size:1rem;
             color:#006bb6;
-        }
-
-        .iq-slider-range {
-
-            margin-bottom:4px;
         }
 
         .iq-slider-range.noUi-target {
@@ -1908,17 +1904,6 @@
 
         .iq-slider-clear:hover {
             opacity:1;
-        }
-
-        .iq-price-per-capacity {
-            display: inline-block;
-            font-size: 0.70rem;
-            padding: 1px 4px;
-            border-radius: 4px;
-            background: rgba(102,51,153,.15);
-            color: rebeccapurple;
-            margin-right: 6px;
-            font-weight: 600;
         }
 
         @media (min-width: 768px) {
@@ -2375,7 +2360,7 @@
             // Enter triggers "Filters toepassen" — but only when the user is NOT
             // typing in an input field, so the search bar still works normally.
             if (e.key === 'Enter' && !e.target.matches('input, textarea, select, [contenteditable]')) {
-                const applyBtn = document.getElementById('iq-tweaks-apply-button');
+                const applyBtn = document.getElementById(CONSTANTS.APPLY_BUTTON_ID);
                 if (applyBtn) {
                     e.preventDefault();
                     applyBtn.click();
@@ -2422,7 +2407,7 @@
                 });
 
                 // Notify the animation system so the apply button highlights if animation is on.
-                const applyBtn = document.getElementById('iq-tweaks-apply-button');
+                const applyBtn = document.getElementById(CONSTANTS.APPLY_BUTTON_ID);
                 if (applyBtn) applyBtn.classList.add('needs-refresh');
             }, true); // useCapture so we run before the site's own onclick handler
     }
@@ -3310,23 +3295,6 @@
                 return;
             }
 
-            const pricePerGb =
-                price / capacity;
-
-            let text =
-                `€${pricePerGb.toLocaleString('nl-NL', {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2
-                })}/GB`;
-
-            if (capacity >= 480) {
-                const pricePerTb =
-                    price / (capacity / 1000);
-
-                text =
-                    `€${Math.round(pricePerTb)}/TB · ${text}`;
-            }
-
             const existing =
                 document.querySelector(
                     '.iq-price-per-capacity-product'
@@ -3352,15 +3320,6 @@
                 'beforebegin',
                 info
             );
-
-            console.log({
-                pageType: 'product',
-                title,
-                groupId,
-                price,
-                capacity,
-                pricePerGb
-            });
 
             return;
         }
@@ -3400,22 +3359,6 @@
                 return;
             }
 
-            const pricePerGb =
-                price / capacity;
-
-            let text =
-                `€${pricePerGb.toLocaleString('nl-NL', {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2
-                })}/GB`;
-
-            if (capacity >= 480) {
-                const pricePerTb =
-                    price / (capacity / 1000);
-
-                text = formatPricePerCapacity(price, capacity);
-            }
-
             const existing =
                 card.querySelector(
                     '.iq-price-per-capacity'
@@ -3441,15 +3384,6 @@
                 'beforebegin',
                 info
             );
-
-            console.log({
-                pageType: 'category',
-                title,
-                groupId,
-                price,
-                capacity,
-                pricePerGb
-            });
         });
     }
 
