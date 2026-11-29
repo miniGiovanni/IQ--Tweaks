@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         IQ🟣Tweaks
-// @version      0.26.6
+// @version      0.27.5
 // @author       mini
 // @homepage     https://github.com/miniGiovanni/IQ--Tweaks
 // @supportURL   https://github.com/miniGiovanni/IQ--Tweaks
@@ -27,7 +27,12 @@
     // --- Configuration and Global State ---
     const SCRIPT_PREFIX = 'IQTweak_';
     const SETTINGS_KEY = SCRIPT_PREFIX + 'settings';
-    const VERSION_NUMBER = "0.26.6"; // Keep in sync with @version above
+    const VERSION_NUMBER = "0.27.5"; // Keep in sync with @version above
+
+    const CONSTANTS = {
+        DARK_MODE_STYLE_ID: 'iq-tweaks-dark-mode',
+        APPLY_BUTTON_ID: 'iq-tweaks-apply-button',
+    };
 
     // --- Early logo swap (runs at document-start to prevent flicker) ---
     // Read the saved setting directly from storage before the DOM exists, then watch
@@ -101,50 +106,55 @@
     // Most features are true (turned on) by default, but some features are optional and thus false (turned off) by default.
     const defaultSettings = {
         enableSpecialLogo: { value: false, title: "Speciaal logo", description: "Geeft het Informatique logo een speciale look!" },
- enableFilterApplyButton: { value: true, title: "Filter toepassen knop", description: "Voorkomt automatisch verversen van de pagina en voegt een handmatige 'Filters toepassen' knop toe." },
- enableFilterApplyButtonAnimation: { value: true, title: "Animatie voor filterknop", description: "De 'Filters toepassen' knop krijgt een animatie als er een filter is gewijzigd." },
- enableArticleNumberToMorePlaces: { value: true, title: "Artikelnr. op hoofdpagina", description: "Voegt het artikelnummer toe naast de prijs op de hoofdpagina." },
- enableStockInformationIconFix: { value: true, title: "Voorraadstatus icoon fix", description: "Maakt de iconen voor voorraadstatus (leverancier/onbekend) overal op de site consistent." },
- enableContentFeatures: { value: false, title: "Extra content functies", description: "Voegt aantal content functies toe; content groep bij elke categorie, filter ID bij elke filter, en snelle kopieer functie." },
- enableEanTweakersSearch: { value: false, title: "EAN Tweakers zoeken", description: "Voegt een klikbaar Tweakers-icoontje toe naast de EAN-code op een productpagina, waarmee je direct kunt zoeken op Tweakers." },
- enableFunFeatures: { value: true, title: "Grappige functies", description: "Gewoon wat leuke easter eggs." },
- enableSpecsConfetti: { value: false, title: "🤓 Confetti bij Specificaties", description: "Laat een paar 🤓 emojis exploderen als je op het Specificaties tabblad klikt." },
- enableKeyboardShortcuts: { value: true, title: "Sneltoetsen", description: "Sneltoetsen op productpagina's: S = Specificaties, A = Informatie, W = terug naar categorie, Z+klik = Selecteer alle filters eronder." },
- enableDarkMode: {
-     value: false,
- title: "🌙 Dark Mode",
- description: "Donkere modus voor Informatique."
- },
- defaultSort: {
-     type: 'select',
- value: 'pop',
- title: "Standaard sortering",
- description: "De standaard sorteervolgorde op categoriepagina's, als de gebruiker nog geen keuze heeft gemaakt.",
- options: [
-     { label: 'Populariteit',        value: 'pop'   },
- { label: 'Prijs (oplopend)',     value: 'pasc'  },
- { label: 'Prijs (aflopend)',     value: 'pdesc' },
- { label: 'Merk (oplopend)',      value: 'vasc'  },
- { label: 'Merk (aflopend)',      value: 'vdesc' },
- ],
- },
- defaultAvailability: {
-     type: 'select',
- value: 'ss2',
- title: "Standaard beschikbaarheid",
- description: "De standaard beschikbaarheidsfilter op categoriepagina's, als de gebruiker nog geen keuze heeft gemaakt.",
- options: [
-     { label: 'Alles',             value: 'ss0' },
- { label: 'Snel leverbaar',    value: 'ss2' },
- { label: 'Direct leverbaar',  value: 'ss1' },
- ],
- },
- enableSliderFilters: {
-     value: false,
- title: "Slider filters",
- description: "Vervangt geselecteerde numerieke filters door een min/max slider."
- },
- enableExperimentalFeatures: { value: false, title: "Experimentele functies", description: "Schakel experimentele functies in. Er zijn momenteel geen experimentele functies actief." },
+        enableFilterApplyButton: { value: true, title: "Filter toepassen knop", description: "Voorkomt automatisch verversen van de pagina en voegt een handmatige 'Filters toepassen' knop toe." },
+        enableFilterApplyButtonAnimation: { value: true, title: "Animatie voor filterknop", description: "De 'Filters toepassen' knop krijgt een animatie als er een filter is gewijzigd." },
+        enableArticleNumberToMorePlaces: { value: true, title: "Artikelnr. op hoofdpagina", description: "Voegt het artikelnummer toe naast de prijs op de hoofdpagina." },
+        enableStockInformationIconFix: { value: true, title: "Voorraadstatus icoon fix", description: "Maakt de iconen voor voorraadstatus (leverancier/onbekend) overal op de site consistent." },
+        enableContentFeatures: { value: false, title: "Extra content functies", description: "Voegt aantal content functies toe; content groep bij elke categorie, filter ID bij elke filter, en snelle kopieer functie." },
+        enableEanTweakersSearch: { value: false, title: "EAN Tweakers zoeken", description: "Voegt een klikbaar Tweakers-icoontje toe naast de EAN-code op een productpagina, waarmee je direct kunt zoeken op Tweakers." },
+        enableFunFeatures: { value: true, title: "Grappige functies", description: "Gewoon wat leuke easter eggs." },
+        enableSpecsConfetti: { value: false, title: "🤓 Confetti bij Specificaties", description: "Laat een paar 🤓 emojis exploderen als je op het Specificaties tabblad klikt." },
+        enableKeyboardShortcuts: { value: true, title: "Sneltoetsen", description: "Sneltoetsen op productpagina's: S = Specificaties, A = Informatie, W = terug naar categorie, Z+klik = Selecteer alle filters eronder." },
+        enableDarkMode: {
+            value: false,
+            title: "🌙 Dark Mode",
+            description: "Donkere modus voor Informatique."
+        },
+        defaultSort: {
+            type: 'select',
+            value: 'pop',
+            title: "Standaard sortering",
+            description: "De standaard sorteervolgorde op categoriepagina's, als de gebruiker nog geen keuze heeft gemaakt.",
+            options: [
+                { label: 'Populariteit',        value: 'pop'   },
+                { label: 'Prijs (oplopend)',     value: 'pasc'  },
+                { label: 'Prijs (aflopend)',     value: 'pdesc' },
+                { label: 'Merk (oplopend)',      value: 'vasc'  },
+                { label: 'Merk (aflopend)',      value: 'vdesc' },
+            ],
+        },
+        defaultAvailability: {
+            type: 'select',
+            value: 'ss2',
+            title: "Standaard beschikbaarheid",
+            description: "De standaard beschikbaarheidsfilter op categoriepagina's, als de gebruiker nog geen keuze heeft gemaakt.",
+            options: [
+                { label: 'Alles',             value: 'ss0' },
+                { label: 'Snel leverbaar',    value: 'ss2' },
+                { label: 'Direct leverbaar',  value: 'ss1' },
+            ],
+        },
+        enableSliderFilters: {
+            value: true,
+            title: "Slider filters",
+            description: "Voegt een slider toe, voor een aantal veel gebruikte categorieën."
+        },
+        enablePricePerCapacity: {
+            value: true,
+            title: "Prijs per GB/TB",
+            description: "Toont de prijs per GB of TB voor opslagproducten."
+        },
+        enableExperimentalFeatures: { value: false, title: "Experimentele functies", description: "Schakel experimentele functies in. Er zijn momenteel geen experimentele functies actief." },
     };
 
     // This will hold the loaded settings. It's populated by loadSettings().
@@ -153,20 +163,21 @@
     // Linking a feature to a certain function, which apply (or remove) the feature.
     const featureApplicationMap = {
         enableSpecialLogo: specialLogo,
- enableFilterApplyButton: filterFix,
- enableFilterApplyButtonAnimation: applyFilterApplyButtonAnimation,
- enableArticleNumberToMorePlaces: articleNumberAddition,
- enableStockInformationIconFix: stockInformationIconFix,
- enableContentFeatures: contentFeatures,
- enableEanTweakersSearch: eanTweakersSearch,
- enableFunFeatures: funFeatures,
- enableSpecsConfetti: specsConfetti,
- enableKeyboardShortcuts: keyboardShortcuts,
- defaultSort: categoryLinkDefaults,
-     defaultAvailability: categoryLinkDefaults,
-         enableDarkMode: darkMode,
- enableExperimentalFeatures: experimentalFeatures,
- enableSliderFilters: sliderFilters,
+        enableFilterApplyButton: filterFix,
+        enableFilterApplyButtonAnimation: applyFilterApplyButtonAnimation,
+        enableArticleNumberToMorePlaces: articleNumberAddition,
+        enableStockInformationIconFix: stockInformationIconFix,
+        enableContentFeatures: contentFeatures,
+        enableEanTweakersSearch: eanTweakersSearch,
+        enableFunFeatures: funFeatures,
+        enableSpecsConfetti: specsConfetti,
+        enableKeyboardShortcuts: keyboardShortcuts,
+        defaultSort: categoryLinkDefaults,
+        defaultAvailability: categoryLinkDefaults,
+        enableDarkMode: darkMode,
+        enableExperimentalFeatures: experimentalFeatures,
+        enableSliderFilters: sliderFilters,
+        enablePricePerCapacity: pricePerCapacity,
     };
 
     // Map to store references to dynamically created event listeners for cleanup.
@@ -204,6 +215,20 @@
         666, // Aantal processorkernen (G611, G021)
     ];
 
+    const PRICE_PER_CAPACITY_GROUPS = [
+        559,    // Internal SSD internal
+        26,     // Internal HDD 3.5"
+        28,     // Internal HDD 2.5"
+        29,     // External HDD
+        740,    // External SSD
+        906,    // RAM DDR5
+        725,    // RAM DDR4
+        522,    // RAM DDR3
+        229,    // SD
+        452,    // MicroSD
+        22,     // USB Sticks
+    ];
+
     // --- Script Entry Point ---
     // Run the initializer function once the DOM is ready.
     if (document.readyState === 'loading') {
@@ -220,15 +245,7 @@
         if (document.documentElement.dataset.iqTweaksSrcEgg) return; // already injected
         document.documentElement.dataset.iqTweaksSrcEgg = '1';
         const border =
-        ' ░▒▓█▓▒░░▒▓█▓▒░' +
-        String.fromCodePoint(
-            127987,
-            65039,
-            8205,
-            9895,
-            65039
-        ) +
-        '░▒▓█▓▒░░▒▓█▓▒░ ';
+        ' ░▒▓█▓▒░░▒▓█▓▒░▓C▓░▒▓█▓▒░░▒▓█▓▒░ ';
  const bannerLines = [
      ' ',
  border,
@@ -333,7 +350,7 @@
     }
 
     function darkMode() {
-        const STYLE_ID = 'iq-tweaks-dark-mode';
+        const STYLE_ID = CONSTANTS.DARK_MODE_STYLE_ID;
 
         document.getElementById(STYLE_ID)?.remove();
 
@@ -1180,7 +1197,7 @@
      * @param {boolean} show - If true, adds the button. If false, removes it.
      */
     function toggleApplyFiltersButton(show) {
-        const BUTTON_ID = 'iq-tweaks-apply-button';
+        const BUTTON_ID = CONSTANTS.APPLY_BUTTON_ID;
         const parentDiv = document.querySelector('#LeftFilterCollapse0001 div.card-body.pe-3');
 
         // Remove existing button first to handle toggling cleanly.
@@ -1246,7 +1263,15 @@
             };
 
             formInputListeners.set(formKey, checkFormState);
-            filterForm.addEventListener('input', checkFormState);
+            filterForm.addEventListener(
+                'input',
+                checkFormState
+            );
+
+            filterForm.addEventListener(
+                'change',
+                checkFormState
+            );
             checkFormState();
         }
     }
@@ -1766,7 +1791,7 @@
 
         .iq-slider-range {
             margin-top: .5rem;
-            margin-bottom: .5rem;
+            margin-bottom:4px;
         }
 
         .iq-slider-marks {
@@ -1793,10 +1818,6 @@
             background:#006bb6;
         }
 
-        .iq-slider-filter {
-            margin-bottom: 1rem;
-        }
-
         .iq-slider-values {
             display:flex;
             align-items:center;
@@ -1809,11 +1830,6 @@
             font-weight:600;
             font-size:1rem;
             color:#006bb6;
-        }
-
-        .iq-slider-range {
-
-            margin-bottom:4px;
         }
 
         .iq-slider-range.noUi-target {
@@ -1871,9 +1887,6 @@
         .iq-slider-dragging .noUi-tooltip {
             display: block;
         }
-        .iq-slider-dragging .noUi-tooltip {
-            display: block;
-        }
 
         .iq-slider-count-wrapper {
             display:flex;
@@ -1893,6 +1906,53 @@
             opacity:1;
         }
 
+        @media (min-width: 768px) {
+            .card-product-list-aside {
+                min-height: 0 !important;
+            }
+        }
+
+        .iq-price-per-capacity-product {
+            display: block;
+
+            width: fit-content;
+            margin-left: auto;
+
+            text-align: right;
+
+            margin-bottom: 8px;
+
+            font-size: 1rem;
+            font-weight: 700;
+
+            padding: 4px 8px;
+
+            border-radius: 6px;
+
+            background: rgba(102,51,153,.15);
+            color: rebeccapurple;
+        }
+
+        .iq-price-per-capacity {
+            display: block;
+
+            width: fit-content;
+            margin-left: auto;
+            margin-bottom: 3px;
+
+            white-space: nowrap;
+
+            font-size: 0.70rem;
+            padding: 1px 4px;
+
+            border-radius: 4px;
+
+            background: rgba(102,51,153,.15);
+            color: rebeccapurple;
+
+            font-weight: 600;
+            text-align: right;
+        }
         `);
     }
 
@@ -2300,7 +2360,7 @@
             // Enter triggers "Filters toepassen" — but only when the user is NOT
             // typing in an input field, so the search bar still works normally.
             if (e.key === 'Enter' && !e.target.matches('input, textarea, select, [contenteditable]')) {
-                const applyBtn = document.getElementById('iq-tweaks-apply-button');
+                const applyBtn = document.getElementById(CONSTANTS.APPLY_BUTTON_ID);
                 if (applyBtn) {
                     e.preventDefault();
                     applyBtn.click();
@@ -2347,7 +2407,7 @@
                 });
 
                 // Notify the animation system so the apply button highlights if animation is on.
-                const applyBtn = document.getElementById('iq-tweaks-apply-button');
+                const applyBtn = document.getElementById(CONSTANTS.APPLY_BUTTON_ID);
                 if (applyBtn) applyBtn.classList.add('needs-refresh');
             }, true); // useCapture so we run before the site's own onclick handler
     }
@@ -2827,6 +2887,8 @@
         });
     }
 
+
+    ///     --- BEGIN SLIDER ---    ///
     /**
      * Adds a slider to some attributes, to more easily select multiple values
      * (i.e. selecting 144Hz, 165Hz, 240Hz, etc.).
@@ -3188,11 +3250,217 @@
     }
 
     function removeSliderFilters() {
-
         document
         .querySelectorAll('.iq-slider-filter')
         .forEach(el => el.remove());
+    }
+    ///     --- END SLIDER ---    ///
 
+    function pricePerCapacity() {
+        if (!currentSettings.enablePricePerCapacity.value) {
+            return;
+        }
+
+        const groupId = getCurrentGroupId();
+
+        if (!groupId) {
+            return;
+        }
+
+        if (!PRICE_PER_CAPACITY_GROUPS.includes(groupId)) {
+            return;
+        }
+
+        // Productpagina
+        const productPriceElement =
+            document.querySelector('var.price.h1');
+
+        const productTitleElement =
+            document.querySelector('h1');
+
+        if (productPriceElement && productTitleElement) {
+            const title =
+                productTitleElement.textContent.trim();
+
+            const priceText =
+                productPriceElement.textContent.trim();
+
+            const price =
+                parsePrice(priceText);
+
+            const capacity =
+                extractCapacity(title);
+
+            if (!capacity) {
+                return;
+            }
+
+            const existing =
+                document.querySelector(
+                    '.iq-price-per-capacity-product'
+                );
+
+            if (existing) {
+                existing.remove();
+            }
+
+            const info =
+                document.createElement('span');
+
+            info.className =
+                'iq-price-per-capacity-product';
+
+            info.textContent =
+                formatPricePerCapacity(
+                    price,
+                    capacity
+                );
+
+            productPriceElement.insertAdjacentElement(
+                'beforebegin',
+                info
+            );
+
+            return;
+        }
+
+        // Categoriepagina
+        const productCards = document.querySelectorAll(
+            '.card-product-grid, .card-product-list'
+        );
+
+        productCards.forEach(card => {
+            const priceElement =
+                card.querySelector('.price');
+
+            if (!priceElement) {
+                return;
+            }
+
+            const priceText =
+                priceElement.textContent.trim();
+
+            const price =
+                parsePrice(priceText);
+
+            const title =
+                card.querySelector('.title')
+                    ?.textContent
+                    ?.trim();
+
+            if (!title) {
+                return;
+            }
+
+            const capacity =
+                extractCapacity(title);
+
+            if (!capacity) {
+                return;
+            }
+
+            const existing =
+                card.querySelector(
+                    '.iq-price-per-capacity'
+                );
+
+            if (existing) {
+                existing.remove();
+            }
+
+            const info =
+                document.createElement('div');
+
+            info.className =
+                'iq-price-per-capacity';
+
+            info.textContent =
+                formatPricePerCapacity(
+                    price,
+                    capacity
+                );
+
+            priceElement.insertAdjacentElement(
+                'beforebegin',
+                info
+            );
+        });
     }
 
+    function getCurrentGroupId() {
+        const breadcrumbLinks =
+            document.querySelectorAll(
+                'ol.breadcrumb a[href*="g="]'
+            );
+
+        const lastLink =
+            [...breadcrumbLinks].at(-1);
+
+        if (!lastLink) {
+            return null;
+        }
+
+        const match =
+            lastLink.href.match(
+                /[?&]g=(\d+)/
+            );
+
+        return match
+            ? Number(match[1])
+            : null;
+    }
+
+    function extractCapacity(title) {
+        const match = title.match(
+            /(\d+(?:[.,]\d+)?)\s*(TB|GB)/i
+        );
+
+        if (!match) {
+            return null;
+        }
+
+        let value =
+            parseFloat(
+                match[1].replace(',', '.')
+            );
+
+        if (
+            match[2].toUpperCase() === 'TB'
+        ) {
+            value *= 1000;
+        }
+
+        return value;
+    }
+
+    function parsePrice(priceText) {
+        return Number(
+            priceText
+                .replace('€', '')
+                .replace(/\s/g, '')
+                .replace(/\./g, '')
+                .replace(',', '.')
+        );
+    }
+
+    function formatPricePerCapacity(price, capacity) {
+        const pricePerGb =
+            price / capacity;
+
+        let text =
+            `€${pricePerGb.toLocaleString('nl-NL', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            })}/GB`;
+
+        if (capacity >= 480) {
+            const pricePerTb =
+                price / (capacity / 1000);
+
+            text =
+                `€${Math.round(pricePerTb)}/TB · ${text}`;
+        }
+
+        return text;
+    }
 })();
